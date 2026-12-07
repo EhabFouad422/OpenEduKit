@@ -13,6 +13,8 @@ npm install @ehab.f.42/open-edu-kit
 
 [Open the lesson builder](https://ehabfouad422.github.io/OpenEduKit/studio/). Create Arabic or English lessons with content slides, multiple-choice quizzes and optional local raster images. Preview the lesson, save or reopen an editable JSON project, and export a single HTML file that runs offline in a browser. No account or server upload is required. The exported file contains all answers and is for practice, not secure examinations. Studio is currently a website feature, not included in the published npm 0.1.0 package.
 
+Studio also supports matching, memory, ordering, freehand tracing, local audio/video, editable themes and starter templates. Experimental SCORM 1.2 ZIP export includes a single SCO with completion and score reporting through the LMS API; LMS compatibility has not been independently verified. PDF text import uses a pinned PDF.js parser loaded from jsDelivr on demand, with document processing in the browser. Requires internet for parser loading; scanned PDFs, OCR, layout preservation and automatic question generation are not supported. Exported HTML remains standalone.
+
 ## Quick start
 Node.js 20+ is required for tests. From the repository root:
 
