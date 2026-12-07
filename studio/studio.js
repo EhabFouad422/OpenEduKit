@@ -1,7 +1,7 @@
 import {buildSCORM} from './scorm.js';
 import {buildStandaloneHTML,validateStudioLesson} from './exporter.js';
 const $=id=>document.getElementById(id);
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(location.search);const previewMode=params.get('preview')==='1';
 const selectedLesson=(()=>{try{return params.get('lesson')==='library'?JSON.parse(localStorage.getItem('openEduKit:lesson')||'null'):null;}catch{return null;}})();
 let lang='ar',items=selectedLesson?.items??[{type:'text',text:'الألف هو أول حرف في الأبجدية العربية.'},{type:'quiz',text:'ما أول حرف في كلمة أسد؟',options:['أ','ب','ت'],answer:0}];
 const tr=(en,ar)=>lang==='ar'?ar:en;
@@ -40,9 +40,10 @@ $('language').onclick=()=>{lang=lang==='ar'?'en':'ar';document.documentElement.l
 if(selectedLesson){
  $('title').value=selectedLesson.title;$('locale').value=selectedLesson.locale;lang=selectedLesson.locale;
  $('accent').value=selectedLesson.theme?.accent||'#2563eb';$('background').value=selectedLesson.theme?.background||'#f3f6fb';$('font').value=selectedLesson.theme?.font||'system';
+ history.replaceState(null,'',location.pathname);
 }
 try{const draft=JSON.parse(localStorage.getItem('openEduKit:draft')||'null');if(!selectedLesson&&draft?.items?.length){$('title').value=draft.title||$('title').value;$('locale').value=draft.locale||'ar';$('accent').value=draft.theme?.accent||$('accent').value;$('background').value=draft.theme?.background||$('background').value;$('font').value=draft.theme?.font||'system';items=draft.items;}}catch{}
-if(params.get('preview')==='1'){document.body.classList.add('preview-mode');const back=document.createElement('a');back.href='library.html';back.className='back-library';back.textContent='← العودة إلى مكتبة الدروس';document.querySelector('main').prepend(back);document.querySelector('.hero').hidden=true;}
+if(previewMode){document.body.classList.add('preview-mode');const back=document.createElement('a');back.href='library.html';back.className='back-library';back.textContent='← العودة إلى مكتبة الدروس';document.querySelector('main').prepend(back);document.querySelector('.hero').hidden=true;}
 
 render();persistDraft();$('refresh').click();
 
