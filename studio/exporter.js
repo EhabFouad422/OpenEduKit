@@ -24,7 +24,8 @@ function player(){
   const ar=data.locale==='ar', t=(en,arabic)=>ar?arabic:en;
   const theme=data.theme;document.body.style.backgroundColor=theme.background;document.body.style.fontFamily={system:'system-ui,sans-serif',serif:'Georgia,serif',mono:'monospace'}[theme.font];document.getElementById('next').style.backgroundColor=theme.accent;
   document.title=data.title;document.getElementById('title').textContent=data.title;
-  const resume=typeof window.openEduKitResume==='function'?window.openEduKitResume():{index:0,score:0};\n  let index=Math.min(Math.max(0,resume.index||0),data.items.length), score=resume.score||0, answered=false;
+  const resume=typeof window.openEduKitResume==='function'?window.openEduKitResume():{index:0,score:0};
+  let index=Math.min(Math.max(0,resume.index||0),data.items.length), score=resume.score||0, answered=false;
   const main=document.getElementById('activity'), status=document.getElementById('status'), next=document.getElementById('next');
   function render(){
     main.replaceChildren();answered=false;next.hidden=false;next.disabled=false;status.textContent='';
