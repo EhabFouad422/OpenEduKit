@@ -24,19 +24,20 @@ function player(){
   const ar=data.locale==='ar', t=(en,arabic)=>ar?arabic:en;
   const theme=data.theme;document.body.style.backgroundColor=theme.background;document.body.style.fontFamily={system:'system-ui,sans-serif',serif:'Georgia,serif',mono:'monospace'}[theme.font];document.getElementById('next').style.backgroundColor=theme.accent;
   document.title=data.title;document.getElementById('title').textContent=data.title;
-  let index=0, score=0, answered=false;
+  const resume=typeof window.openEduKitResume==='function'?window.openEduKitResume():{index:0,score:0};
+  let index=Math.min(Math.max(0,resume.index||0),data.items.length), score=resume.score||0, answered=false;
   const main=document.getElementById('activity'), status=document.getElementById('status'), next=document.getElementById('next');
   function render(){
     main.replaceChildren();answered=false;next.hidden=false;next.disabled=false;status.textContent='';
-    const item=data.items[index];document.getElementById('progress').textContent=String(Math.min(index+1,data.items.length))+' / '+data.items.length;
+    const item=data.items[index];if(typeof window.openEduKitProgress==='function')window.openEduKitProgress(index,score);document.getElementById('progress').textContent=String(Math.min(index+1,data.items.length))+' / '+data.items.length;
     if(!item){const h=document.createElement('h2');h.textContent=t('Lesson complete!','انتهى الدرس!');main.append(h);status.textContent=t('Score: ','النتيجة: ')+score+' / '+data.items.filter(x=>['quiz','match','memory','sort'].includes(x.type)).length;next.textContent=t('Restart','إعادة الدرس');if(typeof window.openEduKitComplete==='function')window.openEduKitComplete(score,data.items.filter(x=>['quiz','match','memory','sort'].includes(x.type)).length);return;}
     next.textContent=t('Next','التالي');const p=document.createElement('p');p.className='content';p.textContent=item.text;main.append(p);
     if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=t('Lesson illustration','صورة توضيحية للدرس');main.append(img);}
-    if(item.type==='quiz'){next.disabled=true;const group=document.createElement('div');group.className='choices';item.options.forEach((option,i)=>{const b=document.createElement('button');b.textContent=option;b.addEventListener('click',()=>{if(answered)return;answered=true;const correct=i===item.answer;score+=Number(correct);status.textContent=correct?t('Correct!','إجابة صحيحة!'):t('Correct answer: ','الإجابة الصحيحة: ')+item.options[item.answer];for(const c of group.children)c.disabled=true;next.disabled=false;next.focus();});group.append(b);});main.append(group);}
+    if(item.type==='quiz'){next.disabled=true;const group=document.createElement('div');group.className='choices';item.options.forEach((option,i)=>{const b=document.createElement('button');b.textContent=option;b.addEventListener('click',()=>{if(answered)return;answered=true;const correct=i===item.answer;score+=Number(correct);if(typeof window.openEduKitProgress==='function')window.openEduKitProgress(index,score);status.textContent=correct?t('Correct!','إجابة صحيحة!'):t('Correct answer: ','الإجابة الصحيحة: ')+item.options[item.answer];for(const c of group.children)c.disabled=true;next.disabled=false;next.focus();});group.append(b);});main.append(group);}
     if(item.media){const media=document.createElement(item.media.startsWith('data:audio/')?'audio':'video');media.controls=true;media.preload='metadata';media.src=item.media;media.style.maxWidth='100%';main.append(media);}
     const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
     const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
-    function complete(){if(answered)return;answered=true;score++;status.textContent=t('Well done!','أحسنت!');next.disabled=false;next.focus();}
+    function complete(){if(answered)return;answered=true;score++;if(typeof window.openEduKitProgress==='function')window.openEduKitProgress(index,score);status.textContent=t('Well done!','أحسنت!');next.disabled=false;next.focus();}
     if(item.type==='match'){
       next.disabled=true;const box=make('div');box.className='choices';const selects=[];
       const answers=shuffle(item.pairs.map(p=>p[1]));
