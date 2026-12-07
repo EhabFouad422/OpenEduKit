@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildSCORM,manifest,zipStore} from '../studio/scorm.js';
+test('manifest escapes user content',()=>{const s=manifest('A & <B>');assert.ok(s.includes('A &amp; &lt;B&gt;'));assert.ok(s.includes('adlcp:scormtype="sco"'));});
+test('ZIP local headers and central directory contain expected files',()=>{const a=buildSCORM({title:'Lesson',locale:'en',items:[{type:'text',text:'Hello'}]});const v=new DataView(a.buffer);let p=0;const names=[];while(v.getUint32(p,true)===0x04034b50){const len=v.getUint16(p+26,true),size=v.getUint32(p+18,true),extra=v.getUint16(p+28,true);names.push(new TextDecoder().decode(a.slice(p+30,p+30+len)));p+=30+len+extra+size;}assert.deepEqual(names,['imsmanifest.xml','index.html']);assert.equal(v.getUint32(p,true),0x02014b50);assert.equal(v.getUint32(a.length-22,true),0x06054b50);assert.equal(v.getUint16(a.length-12,true),2);});
+test('SCORM includes completion bridge',()=>{const bytes=buildSCORM({title:'Example',locale:'en',items:[{type:'quiz',text:'Question',options:['A','B'],answer:0}]});const s=new TextDecoder().decode(bytes);for(const x of ['LMSInitialize','LMSFinish','cmi.core.score.raw','window.openEduKitComplete(score'])assert.ok(s.includes(x));});
