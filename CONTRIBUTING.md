@@ -1,0 +1,2 @@
+# Contributing
+Open an issue describing the use case, expected behavior and reproduction steps. Use synthetic examples; do not submit student records, credentials, or client-owned code. Keep the core dependency-free, add regression tests and run `npm test`. For UI changes, check both languages, keyboard navigation and touch input. Contributions must be original or compatible with MIT licensing. Real adoption and feedback may be documented only with permission and verifiable evidence.
