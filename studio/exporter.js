@@ -24,11 +24,11 @@ function player(){
   const ar=data.locale==='ar', t=(en,arabic)=>ar?arabic:en;
   const theme=data.theme;document.body.style.backgroundColor=theme.background;document.body.style.fontFamily={system:'system-ui,sans-serif',serif:'Georgia,serif',mono:'monospace'}[theme.font];document.getElementById('next').style.backgroundColor=theme.accent;
   document.title=data.title;document.getElementById('title').textContent=data.title;
-  let index=0, score=0, answered=false;
+  const resume=typeof window.openEduKitResume==='function'?window.openEduKitResume():{index:0,score:0};\n  let index=Math.min(Math.max(0,resume.index||0),data.items.length), score=resume.score||0, answered=false;
   const main=document.getElementById('activity'), status=document.getElementById('status'), next=document.getElementById('next');
   function render(){
     main.replaceChildren();answered=false;next.hidden=false;next.disabled=false;status.textContent='';
-    const item=data.items[index];document.getElementById('progress').textContent=String(Math.min(index+1,data.items.length))+' / '+data.items.length;
+    const item=data.items[index];if(typeof window.openEduKitProgress==='function')window.openEduKitProgress(index,score);document.getElementById('progress').textContent=String(Math.min(index+1,data.items.length))+' / '+data.items.length;
     if(!item){const h=document.createElement('h2');h.textContent=t('Lesson complete!','انتهى الدرس!');main.append(h);status.textContent=t('Score: ','النتيجة: ')+score+' / '+data.items.filter(x=>['quiz','match','memory','sort'].includes(x.type)).length;next.textContent=t('Restart','إعادة الدرس');if(typeof window.openEduKitComplete==='function')window.openEduKitComplete(score,data.items.filter(x=>['quiz','match','memory','sort'].includes(x.type)).length);return;}
     next.textContent=t('Next','التالي');const p=document.createElement('p');p.className='content';p.textContent=item.text;main.append(p);
     if(item.image){const img=document.createElement('img');img.src=item.image;img.alt=t('Lesson illustration','صورة توضيحية للدرس');main.append(img);}
