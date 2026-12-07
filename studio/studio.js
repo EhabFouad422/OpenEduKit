@@ -1,5 +1,4 @@
 import {buildSCORM} from './scorm.js';
-import {lessonLibrary} from './lesson-library.js';
 import {buildStandaloneHTML,validateStudioLesson} from './exporter.js';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
