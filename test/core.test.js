@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createSession,validateLesson,evaluateTrace} from '../src/index.js';
+const lesson={locale:'ar',questions:[{id:'a',prompt:'اختر حرف الألف',options:['ب','أ'],answer:1},{id:'b',prompt:'اختر الباء',options:['ب','ت'],answer:0}]};
+test('session score and completion',()=>{const s=createSession(lesson);assert.equal(s.state.locale,'ar');assert.equal(s.answer(1).correct,true);assert.equal(s.answer(1).correct,false);assert.equal(s.state.score,1);assert.equal(s.state.done,true);assert.throws(()=>s.answer(0));s.reset();assert.equal(s.state.score,0)});
+test('invalid lesson rejected',()=>{assert.throws(()=>validateLesson({locale:'fr',questions:[]}));assert.throws(()=>validateLesson({...lesson,questions:[lesson.questions[0],lesson.questions[0]]}));assert.throws(()=>validateLesson({...lesson,questions:[{...lesson.questions[0],answer:2}]}))});
+test('invalid answers do not advance',()=>{const s=createSession(lesson);assert.throws(()=>s.answer(-1));assert.equal(s.state.index,0)});
+test('session defensive copies',()=>{const s=createSession(lesson);s.state.question.options[1]='X';assert.equal(s.state.question.options[1],'أ');assert.equal('answer' in s.state.question,false)});
+test('trace exact and density independent',()=>{assert.deepEqual(evaluateTrace([[0,0],[1,1]],[[0,0],[.5,.5],[1,1]]),{score:1,matched:true})});
+test('trace rejects reversed, distant and stationary paths',()=>{const a=[[0,0],[1,0]];assert.equal(evaluateTrace(a,[[1,0],[0,0]]).matched,false);assert.equal(evaluateTrace(a,[[0,1],[1,1]]).matched,false);assert.equal(evaluateTrace(a,[[0,0],[0,0]]).matched,false)});
+test('trace validates inputs',()=>{assert.throws(()=>evaluateTrace([[0,0],[2,0]],[[0,0],[1,0]]));assert.throws(()=>evaluateTrace([[0,0],[1,0]],[[0,0],[1,0]],{samples:1}))});
