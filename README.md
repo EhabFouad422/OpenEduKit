@@ -1,0 +1,30 @@
+# OpenEduKit (working name)
+A small, dependency-free JavaScript toolkit for bilingual Arabic/English educational activities. It provides a validated JSON quiz engine and ordered path-matching primitives for browser-based tracing exercises. This initial prototype is inspired by earlier educational experiments on this GitHub account, but is independently implemented; no earlier repository code or assets are included.
+
+## Quick start
+Node.js 20+ is required for tests. From the repository root:
+
+```sh
+npm test
+python -m http.server 8000
+```
+Open http://localhost:8000/demo/ in a modern browser. No account, remote API, analytics, or child data collection is implemented. The demonstration supports English and Arabic (RTL), keyboard-operable quizzes, and an optional pointer tracing exercise. It has not been independently accessibility audited.
+
+## Developer API
+```js
+import { createSession, evaluateTrace } from './src/index.js';
+const session = createSession({locale:'en', questions:[{id:'a',prompt:'First letter of Apple?',options:['A','B'],answer:0}]});
+console.log(session.state.question);
+console.log(session.answer(0));
+console.log(evaluateTrace([[0,0],[1,1]],[[0,0],[.5,.5],[1,1]]));
+```
+`createSession` validates input and exposes progress, score and reset. `evaluateTrace` compares ordered normalized polylines using arc-length resampling. It is not handwriting recognition or an educational assessment of a child's ability. See [lesson format](docs/LESSONS.md).
+
+## Status
+Early prototype (0.1.0). No external adoption, published npm package, school deployment, or independent validation is claimed. Planned: reusable UI components, multi-stroke letter templates, accessible alternative activities, educator feedback, and offline installation. The current demo needs a local static server; after loading it makes no external requests.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please report reproducible issues or propose useful lesson examples without personal student information.
+
+## License
+MIT license for the new implementation. Third-party or prior project content must be reviewed separately before integration.
