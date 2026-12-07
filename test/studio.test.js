@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildStandaloneHTML,validateStudioLesson} from '../studio/exporter.js';
+const sample={locale:'ar',title:'درس',items:[{type:'text',text:'مقدمة'},{type:'quiz',text:'اختر',options:['أ','ب'],answer:0}]};
+test('standalone export embeds lesson and player',()=>{const html=buildStandaloneHTML(sample);assert.ok(html.includes('dir="rtl"'));assert.ok(html.includes('lesson-data'));assert.ok(html.includes('function player'));assert.ok(!html.includes('<script src='));assert.ok(html.includes("default-src 'none'"));});
+test('authored text cannot terminate data script',()=>{const html=buildStandaloneHTML({...sample,title:'</script><script>alert(1)</script>'});assert.ok(!html.includes('</script><script>alert(1)'));const raw=html.split('id="lesson-data">')[1].split('</script>')[0];assert.equal(JSON.parse(raw).title,'</script><script>alert(1)</script>');});
+test('reject remote and active image formats',()=>{for(const image of ['https://example.com/a.png','data:image/svg+xml;base64,AAAA'])assert.throws(()=>validateStudioLesson({...sample,items:[{type:'text',text:'a',image}]}));});
+test('quiz validation and item bounds',()=>{assert.throws(()=>validateStudioLesson({...sample,items:[{type:'quiz',text:'a',options:['x','x'],answer:0}]}));assert.throws(()=>validateStudioLesson({...sample,items:Array(51).fill(sample.items[0])}));assert.throws(()=>validateStudioLesson({...sample,items:[{type:'quiz',text:'a',options:['x','y'],answer:2}]}));});
+test('accept embedded raster image and English direction',()=>{const html=buildStandaloneHTML({locale:'en',title:'Lesson',items:[{type:'text',text:'a',image:'data:image/png;base64,AAAA'}]});assert.ok(html.includes('dir="ltr"'));assert.ok(html.includes('data:image/png;base64,AAAA'));});
