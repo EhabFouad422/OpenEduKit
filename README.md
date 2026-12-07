@@ -9,6 +9,10 @@ npm install @ehab.f.42/open-edu-kit
 
 [Package on npm](https://www.npmjs.com/package/@ehab.f.42/open-edu-kit) · [Interactive demo](https://ehabfouad422.github.io/OpenEduKit/demo/)
 
+## OpenEduKit Studio
+
+[Open the lesson builder](https://ehabfouad422.github.io/OpenEduKit/studio/). Create Arabic or English lessons with content slides, multiple-choice quizzes and optional local raster images. Preview the lesson, save or reopen an editable JSON project, and export a single HTML file that runs offline in a browser. No account or server upload is required. The exported file contains all answers and is for practice, not secure examinations. Studio is currently a website feature, not included in the published npm 0.1.0 package.
+
 ## Quick start
 Node.js 20+ is required for tests. From the repository root:
 
